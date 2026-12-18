@@ -45,6 +45,104 @@
     });
   }
 
+  // 3D Scroll Expand Media Hero Effect
+  const expandHero = document.getElementById("scroll-expand-hero");
+  if (expandHero) {
+    const bgEl = document.getElementById("scroll-expand-bg");
+    const mediaEl = document.getElementById("scroll-expand-media");
+    const overlayEl = document.getElementById("scroll-expand-media-overlay");
+    const titleLeft = document.getElementById("scroll-title-left");
+    const titleRight = document.getElementById("scroll-title-right");
+    const hintEl = document.getElementById("scroll-expand-hint");
+
+    let scrollProgress = 0;
+    let mediaFullyExpanded = false;
+    let touchStartY = 0;
+
+    function applyExpandStyles() {
+      const isMobile = window.innerWidth < 768;
+      const mediaWidth = 300 + scrollProgress * (isMobile ? 650 : 1250);
+      const mediaHeight = 400 + scrollProgress * (isMobile ? 200 : 400);
+      const textTranslateX = scrollProgress * (isMobile ? 180 : 150);
+
+      if (bgEl) bgEl.style.opacity = String(1 - scrollProgress);
+      if (mediaEl) {
+        mediaEl.style.width = `${mediaWidth}px`;
+        mediaEl.style.height = `${mediaHeight}px`;
+      }
+      if (overlayEl) overlayEl.style.opacity = String(0.7 - scrollProgress * 0.3);
+      if (titleLeft) titleLeft.style.transform = `translateX(-${textTranslateX}vw)`;
+      if (titleRight) titleRight.style.transform = `translateX(${textTranslateX}vw)`;
+      if (hintEl) {
+        hintEl.style.transform = `translateX(${textTranslateX}vw)`;
+        hintEl.style.opacity = String(Math.max(0, 1 - scrollProgress * 2));
+      }
+    }
+
+    function updateProgress(delta) {
+      scrollProgress = Math.min(Math.max(scrollProgress + delta, 0), 1);
+      applyExpandStyles();
+      if (scrollProgress >= 1) {
+        mediaFullyExpanded = true;
+      }
+    }
+
+    window.addEventListener(
+      "wheel",
+      (e) => {
+        if (mediaFullyExpanded && e.deltaY < 0 && window.scrollY <= 5) {
+          mediaFullyExpanded = false;
+          e.preventDefault();
+        } else if (!mediaFullyExpanded) {
+          e.preventDefault();
+          updateProgress(e.deltaY * 0.0009);
+        }
+      },
+      { passive: false }
+    );
+
+    window.addEventListener(
+      "touchstart",
+      (e) => {
+        touchStartY = e.touches[0].clientY;
+      },
+      { passive: false }
+    );
+
+    window.addEventListener(
+      "touchmove",
+      (e) => {
+        if (!touchStartY) return;
+        const touchY = e.touches[0].clientY;
+        const deltaY = touchStartY - touchY;
+
+        if (mediaFullyExpanded && deltaY < -20 && window.scrollY <= 5) {
+          mediaFullyExpanded = false;
+          e.preventDefault();
+        } else if (!mediaFullyExpanded) {
+          e.preventDefault();
+          const factor = deltaY < 0 ? 0.008 : 0.005;
+          updateProgress(deltaY * factor);
+          touchStartY = touchY;
+        }
+      },
+      { passive: false }
+    );
+
+    window.addEventListener("touchend", () => {
+      touchStartY = 0;
+    });
+
+    window.addEventListener("scroll", () => {
+      if (!mediaFullyExpanded) {
+        window.scrollTo(0, 0);
+      }
+    });
+
+    window.addEventListener("resize", applyExpandStyles);
+    applyExpandStyles();
+  }
+
   // 3D Scroll Reveal Animation
   const revealItems = document.querySelectorAll(".reveal-3d");
   if (revealItems.length > 0) {

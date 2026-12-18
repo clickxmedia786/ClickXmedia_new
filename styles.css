@@ -289,6 +289,117 @@ textarea:focus-visible {
   font-size: 0.875rem;
 }
 
+/* Scroll Expand 3D Hero Effect */
+.scroll-expand-section {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--navy-deep);
+  color: #ffffff;
+  border-bottom: 3px solid var(--gold-accent);
+}
+
+.scroll-expand-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  transition: opacity 0.1s linear;
+}
+
+.scroll-expand-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.scroll-expand-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 19, 32, 0.45);
+}
+
+.scroll-expand-stage {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.scroll-expand-media {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 300px;
+  height: 400px;
+  max-width: 95vw;
+  max-height: 85vh;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 0 50px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  z-index: 1;
+}
+
+.scroll-expand-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.scroll-expand-media-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 19, 32, 0.45);
+  transition: opacity 0.2s ease;
+}
+
+.scroll-expand-titles {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.75rem;
+  pointer-events: none;
+  padding: 0 1rem;
+}
+
+.scroll-expand-titles h1,
+.scroll-expand-titles h2 {
+  margin: 0;
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #e0f2fe;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+}
+
+.scroll-expand-hint {
+  position: relative;
+  z-index: 2;
+  margin-top: 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--gold-accent);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
 /* Hero (Dark Navy with Logo Gradient Glow) */
 .hero {
   padding: 4.5rem 0 4rem;
