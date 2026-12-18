@@ -1,4 +1,6 @@
 (function () {
+  const SUPABASE_URL = "https://wvpugkecffuhcyjaarmz.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_GAGYRrgdf4vmO4xl5hp00Q_B8iG9qcg";
   const SUBMISSIONS_KEY = "clickxmedia_demo_submissions";
   const ADMIN_SESSION_KEY = "clickxmedia_demo_admin_auth";
 
@@ -64,7 +66,7 @@
     }
   }
 
-  function getSubmissions() {
+  function getLocalSubmissions() {
     try {
       const raw = localStorage.getItem(SUBMISSIONS_KEY);
       return raw ? JSON.parse(raw) : [];
@@ -73,10 +75,44 @@
     }
   }
 
-  function saveSubmission(entry) {
-    const existing = getSubmissions();
+  function saveLocalSubmission(entry) {
+    const existing = getLocalSubmissions();
     existing.unshift(entry);
     localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(existing));
+  }
+
+  async function insertSupabaseSubmission(payload) {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/contact_submissions`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      throw new Error(`Supabase insert failed: ${response.status}`);
+    }
+  }
+
+  async function fetchSupabaseSubmissions() {
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/contact_submissions?select=*&order=created_at.desc`,
+      {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`
+        }
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Supabase fetch failed: ${response.status}`);
+    }
+    return response.json();
   }
 
   function escapeHtml(value) {
@@ -88,7 +124,7 @@
       .replace(/'/g, "&#39;");
   }
 
-  // Contact Form Handling (supports multiple service interests)
+  // Contact Form Handling (supports multiple service interests + Supabase)
   const contactForm = document.getElementById("contact-form");
   if (contactForm) {
     const statusBox = document.getElementById("form-status");
@@ -119,7 +155,7 @@
       if (errorEl) errorEl.textContent = message;
     }
 
-    contactForm.addEventListener("submit", (event) => {
+    contactForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       clearErrors();
       if (statusBox) {
@@ -170,23 +206,42 @@
         return;
       }
 
-      const submission = {
-        id: Date.now(),
-        submittedAt: new Date().toISOString(),
-        name: values.name,
-        businessName: values.businessName,
-        email: values.email,
-        phone: values.phone,
-        services: selectedServices,
-        message: values.message
-      };
+      const submitBtn = contactForm.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
 
-      saveSubmission(submission);
-      contactForm.reset();
+      try {
+        await insertSupabaseSubmission({
+          name: values.name,
+          business_name: values.businessName,
+          email: values.email,
+          phone: values.phone,
+          services: selectedServices,
+          message: values.message
+        });
 
-      if (statusBox) {
-        statusBox.innerHTML =
-          '<div class="alert alert-success" role="status"><strong>Thank you!</strong> Your inquiry has been recorded in local demo storage on this browser. You can view it in the Demo Admin page from the header\'s three-dot menu.</div>';
+        contactForm.reset();
+        if (statusBox) {
+          statusBox.innerHTML =
+            '<div class="alert alert-success" role="status"><strong>Thank you!</strong> Your inquiry has been saved to Supabase. You can view it in the Demo Admin page from the header\'s three-dot menu.</div>';
+        }
+      } catch {
+        saveLocalSubmission({
+          id: Date.now(),
+          created_at: new Date().toISOString(),
+          name: values.name,
+          business_name: values.businessName,
+          email: values.email,
+          phone: values.phone,
+          services: selectedServices,
+          message: values.message
+        });
+        contactForm.reset();
+        if (statusBox) {
+          statusBox.innerHTML =
+            '<div class="alert alert-success" role="status"><strong>Thank you!</strong> Your inquiry has been saved locally (Supabase was unreachable).</div>';
+        }
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
     });
   }
@@ -202,23 +257,33 @@
     const submissionsBody = document.getElementById("submissions-table-body");
     const submissionsCount = document.getElementById("submissions-count");
 
-    function renderSubmissions() {
-      const items = getSubmissions();
+    async function renderSubmissions() {
+      if (!submissionsBody) return;
+      submissionsBody.innerHTML =
+        '<tr><td colspan="4" class="empty-state">Loading submissions from Supabase...</td></tr>';
+
+      let items = [];
+      try {
+        items = await fetchSupabaseSubmissions();
+      } catch {
+        items = getLocalSubmissions();
+      }
+
       if (submissionsCount) {
         submissionsCount.textContent = String(items.length);
       }
 
-      if (!submissionsBody) return;
-
       if (items.length === 0) {
         submissionsBody.innerHTML =
-          '<tr><td colspan="4" class="empty-state">No contact form submissions found in this browser yet. Submit the Contact form to test.</td></tr>';
+          '<tr><td colspan="4" class="empty-state">No contact form submissions found yet. Submit the Contact form to test.</td></tr>';
         return;
       }
 
       submissionsBody.innerHTML = items
         .map((item) => {
-          const formattedDate = new Date(item.submittedAt).toLocaleString();
+          const dateVal = item.created_at || item.submittedAt;
+          const formattedDate = new Date(dateVal).toLocaleString();
+          const business = item.business_name || item.businessName || "";
           const serviceList = Array.isArray(item.services)
             ? item.services
             : item.service
@@ -233,7 +298,7 @@
               <td>${escapeHtml(formattedDate)}</td>
               <td>
                 <strong>${escapeHtml(item.name)}</strong><br />
-                <span>${escapeHtml(item.businessName)}</span><br />
+                <span>${escapeHtml(business)}</span><br />
                 <span>${escapeHtml(item.email)}</span><br />
                 <span>${escapeHtml(item.phone)}</span>
               </td>
