@@ -54,7 +54,10 @@
     document.getElementById("payment-name").value = row.full_name || "";
     document.getElementById("payment-email").value = row.email || session.user.email || "";
     document.getElementById("payment-phone").value = row.phone || "";
-    document.getElementById("payment-service").value = row.service_name || "";
+    const selectedServices = (row.service_name || "").split(",").map((s) => s.trim()).filter(Boolean);
+    document.querySelectorAll('input[name="payment-service"]').forEach((cb) => {
+      cb.checked = selectedServices.includes(cb.value);
+    });
     document.getElementById("payment-amount").value = row.amount || "";
     document.getElementById("payment-currency").value = row.currency || "INR";
     document.getElementById("payment-reference").value = row.transaction_id || "";
@@ -287,7 +290,7 @@
       full_name: document.getElementById("payment-name").value.trim(),
       email: document.getElementById("payment-email").value.trim(),
       phone: document.getElementById("payment-phone").value.trim(),
-      service_name: document.getElementById("payment-service").value,
+      service_name: Array.from(document.querySelectorAll('input[name="payment-service"]:checked')).map((cb) => cb.value).join(", "),
       amount: Number(document.getElementById("payment-amount").value),
       currency: document.getElementById("payment-currency").value.trim().toUpperCase(),
       transaction_id: document.getElementById("payment-reference").value.trim(),

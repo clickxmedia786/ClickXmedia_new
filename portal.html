@@ -77,15 +77,14 @@
                 <input id="payment-phone" type="tel" required maxlength="40" autocomplete="tel" />
               </div>
               <div class="form-group">
-                <label for="payment-service">Service purchased</label>
-                <select id="payment-service" required>
-                  <option value="">Choose a service</option>
-                  <option>Order processing and verification</option>
-                  <option>Branding</option>
-                  <option>Customer support</option>
-                  <option>Marketing and ads support</option>
-                  <option>Other</option>
-                </select>
+                <label>Service purchased (select one or more)</label>
+                <div id="payment-service-group" class="checkbox-group">
+                  <label class="checkbox-item"><input type="checkbox" name="payment-service" value="Order processing and verification" /> <span>Order processing and verification</span></label>
+                  <label class="checkbox-item"><input type="checkbox" name="payment-service" value="Branding" /> <span>Branding</span></label>
+                  <label class="checkbox-item"><input type="checkbox" name="payment-service" value="Customer support" /> <span>Customer support</span></label>
+                  <label class="checkbox-item"><input type="checkbox" name="payment-service" value="Marketing and ads support" /> <span>Marketing and ads support</span></label>
+                  <label class="checkbox-item"><input type="checkbox" name="payment-service" value="Other" /> <span>Other</span></label>
+                </div>
               </div>
               <div class="form-group">
                 <label for="payment-amount">Payment amount</label>
