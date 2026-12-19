@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account | ClickXmedia</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="customer-portal">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="ClickXmedia Home">
+        <img src="images/clickxmedia-logo.png" alt="ClickXmedia" class="brand-logo" />
+      </a>
+      <div class="nav-wrap">
+        <nav id="main-nav" class="main-nav" aria-label="Account navigation">
+          <a href="#account-home" class="nav-link">Overview</a>
+          <a href="#payment-details" class="nav-link">Payment details</a>
+          <a href="#google-sheets" class="nav-link">Google Sheets</a>
+          <a href="#customer-requests" class="nav-link">Requests</a>
+          <a href="#customer-chat" id="chat-nav-link" class="nav-link" hidden>Chat</a>
+          <button type="button" id="portal-logout" class="btn btn-outline-light btn-sm">Sign out</button>
+        </nav>
+        <button id="mobile-nav-toggle" class="icon-btn mobile-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="main-nav">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="page-banner" id="account-home">
+      <div class="container">
+        <span class="eyebrow eyebrow-dark">Customer account</span>
+        <h1>Welcome, <span id="portal-name">customer</span></h1>
+        <p id="portal-email"></p>
+        <div class="account-overview">
+          <div class="overview-item">
+            <span>Payment status</span>
+            <strong id="overview-status">Loading…</strong>
+          </div>
+          <a href="#payment-details" class="btn btn-primary">View payment details</a>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container account-content">
+        <div id="portal-status" aria-live="polite"></div>
+        <section id="payment-details" class="portal-section">
+          <div class="section-heading-row">
+            <div>
+              <span class="service-tag">Payment</span>
+              <h2>Payment details</h2>
+            </div>
+            <button type="button" id="download-payment" class="btn btn-secondary btn-sm" disabled>Download payment details</button>
+          </div>
+          <div class="card">
+            <div id="payment-summary"></div>
+            <p id="payment-rejection" class="payment-rejection" role="status"></p>
+          </div>
+          <form id="payment-form" class="card portal-form">
+            <h3 id="payment-form-title">Submit your payment details</h3>
+            <p class="muted-copy">Your details are private to your account and ClickXmedia admins.</p>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="payment-name">Full name</label>
+                <input id="payment-name" required maxlength="160" autocomplete="name" />
+              </div>
+              <div class="form-group">
+                <label for="payment-email">Email</label>
+                <input id="payment-email" type="email" required autocomplete="email" />
+              </div>
+              <div class="form-group">
+                <label for="payment-phone">Phone number</label>
+                <input id="payment-phone" type="tel" required maxlength="40" autocomplete="tel" />
+              </div>
+              <div class="form-group">
+                <label for="payment-service">Service purchased</label>
+                <select id="payment-service" required>
+                  <option value="">Choose a service</option>
+                  <option>Order processing and verification</option>
+                  <option>Branding</option>
+                  <option>Customer support</option>
+                  <option>Marketing and ads support</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="payment-amount">Payment amount</label>
+                <input id="payment-amount" type="number" min="0.01" step="0.01" required />
+              </div>
+              <div class="form-group">
+                <label for="payment-currency">Currency (ISO code)</label>
+                <input id="payment-currency" required maxlength="3" value="USD" />
+              </div>
+              <div class="form-group">
+                <label for="payment-reference">Transaction/reference ID</label>
+                <input id="payment-reference" required maxlength="160" />
+              </div>
+              <div class="form-group">
+                <label for="payment-date">Payment date</label>
+                <input id="payment-date" type="date" required />
+              </div>
+              <div class="form-group full">
+                <label for="payment-notes">Notes (optional)</label>
+                <textarea id="payment-notes" maxlength="2000" rows="3"></textarea>
+              </div>
+            </div>
+            <button type="submit" id="payment-submit" class="btn btn-primary">Submit for verification</button>
+          </form>
+        </section>
+
+        <section id="google-sheets" class="portal-section">
+          <div>
+            <span class="service-tag">Documents</span>
+            <h2>Your Google Sheets</h2>
+            <p class="muted-copy">Only documents assigned to your confirmed account are shown here. Google sharing permissions still apply.</p>
+          </div>
+          <div id="confirmed-content" hidden>
+            <div id="sheets-list" class="sheet-grid"></div>
+          </div>
+          <div id="chat-locked" class="card access-notice">
+            <strong>Access unlocks after payment verification.</strong>
+            <p class="muted-copy">Once the admin confirms your payment, assigned Google Sheets and customer chat will appear here.</p>
+          </div>
+        </section>
+
+        <section id="customer-requests" class="portal-section">
+          <div>
+            <span class="service-tag">Support</span>
+            <h2>Your requests</h2>
+            <p class="muted-copy">Submit a request and follow its status and replies here.</p>
+          </div>
+          <form id="request-form" class="card portal-form">
+            <h3>Raise a request</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="request-category">Category</label>
+                <select id="request-category" required>
+                  <option value="general">General support</option>
+                  <option value="payment">Payment issue</option>
+                  <option value="google_sheet">Google Sheet access</option>
+                  <option value="service_change">Service change</option>
+                  <option value="billing">Billing correction</option>
+                  <option value="technical">Technical issue</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="request-contact">Preferred response method</label>
+                <select id="request-contact" required>
+                  <option value="email">Email</option>
+                  <option value="phone">Phone</option>
+                  <option value="chat">Customer chat</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <label for="request-subject">Subject</label>
+                <input id="request-subject" required maxlength="180" />
+              </div>
+              <div class="form-group full">
+                <label for="request-description">Description</label>
+                <textarea id="request-description" required maxlength="4000" rows="4"></textarea>
+              </div>
+              <div class="form-group full">
+                <label for="request-reference">Transaction/reference ID (optional)</label>
+                <input id="request-reference" maxlength="160" />
+              </div>
+            </div>
+            <label class="consent-row"><input type="checkbox" required /> I agree that ClickXmedia may use these details to respond to my request.</label>
+            <button type="submit" class="btn btn-primary">Submit request</button>
+          </form>
+          <div id="requests-list" class="request-list"></div>
+        </section>
+
+        <section id="customer-chat" class="portal-section">
+          <div class="section-heading-row">
+            <div>
+              <span class="service-tag">Support</span>
+              <h2>Chat with ClickXmedia</h2>
+            </div>
+            <span class="muted-copy">Available for confirmed customers</span>
+          </div>
+          <div class="card chat-card">
+            <div id="chat-list" class="chat-list" aria-live="polite"></div>
+            <form id="chat-form" class="chat-form">
+              <label class="visually-hidden" for="chat-message">Message</label>
+              <textarea id="chat-message" required maxlength="2000" rows="2" placeholder="Write a message…"></textarea>
+              <button type="submit" class="btn btn-primary">Send</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 ClickXmedia. All rights reserved.</p>
+      <div class="footer-links"><a href="index.html">Home</a><a href="contact.html">Contact</a><a class="company-login-link" href="admin.html">Company Login</a></div>
+    </div>
+  </footer>
+  <script src="app.js"></script>
+  <script src="account.js"></script>
+  <script src="portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Login | ClickXmedia</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="account">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="ClickXmedia Home">
+        <img src="images/clickxmedia-logo.png" alt="ClickXmedia" class="brand-logo" />
+      </a>
+      <div class="nav-wrap">
+        <nav id="main-nav" class="main-nav" aria-label="Main navigation">
+          <a href="index.html" class="nav-link">Home</a>
+          <a href="services.html" class="nav-link">Services</a>
+          <a href="contact.html" class="nav-link">Contact</a>
+          <a href="account.html" class="nav-link active" aria-current="page">Customer Login</a>
+        </nav>
+        <button id="mobile-nav-toggle" class="icon-btn mobile-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="main-nav">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <h1>Your ClickXmedia account</h1>
+        <p>Sign in to check payment verification, access your assigned documents, and contact our team.</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        <div class="card form-card auth-card">
+          <div id="account-status" aria-live="polite"></div>
+          <div class="account-tabs" role="tablist" aria-label="Account options">
+            <button type="button" id="login-tab" class="btn btn-primary" role="tab" aria-controls="login-panel">Sign in</button>
+            <button type="button" id="register-tab" class="btn btn-secondary" role="tab" aria-controls="register-panel">Create account</button>
+          </div>
+          <section id="login-panel" role="tabpanel" aria-labelledby="login-tab">
+            <h2>Welcome back</h2>
+            <form id="login-form">
+              <div class="form-group">
+                <label for="login-email">Email</label>
+                <input id="login-email" type="email" required autocomplete="email" />
+              </div>
+              <div class="form-group">
+                <label for="login-password">Password</label>
+                <input id="login-password" type="password" required autocomplete="current-password" />
+              </div>
+              <button type="submit" class="btn btn-primary">Sign in</button>
+            </form>
+            <aside id="demo-credentials" class="local-demo-card" hidden>
+              <strong>Local demo account</strong>
+              <p>This sample works only on localhost. Demo actions stay in this browser and do not write to Supabase.</p>
+              <dl>
+                <div><dt>Email</dt><dd id="demo-email"></dd></div>
+                <div><dt>Password</dt><dd id="demo-password"></dd></div>
+              </dl>
+            </aside>
+          </section>
+          <section id="register-panel" role="tabpanel" aria-labelledby="register-tab" hidden>
+            <h2>Create your account</h2>
+            <p class="muted-copy">Use the same email address you provided when arranging your service.</p>
+            <form id="register-form">
+              <div class="form-group">
+                <label for="register-name">Full name</label>
+                <input id="register-name" type="text" required autocomplete="name" maxlength="160" />
+              </div>
+              <div class="form-group">
+                <label for="register-email">Email</label>
+                <input id="register-email" type="email" required autocomplete="email" />
+              </div>
+              <div class="form-group">
+                <label for="register-password">Password</label>
+                <input id="register-password" type="password" required minlength="8" autocomplete="new-password" />
+              </div>
+              <button type="submit" class="btn btn-primary">Create account</button>
+            </form>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 ClickXmedia. All rights reserved.</p>
+      <div class="footer-links"><a href="index.html">Home</a><a href="contact.html">Contact</a><a class="company-login-link" href="admin.html">Company Login</a></div>
+    </div>
+  </footer>
+  <script src="app.js"></script>
+  <script src="account.js"></script>
+</body>
+</html>

@@ -1,12 +1,6 @@
 (function () {
   const SUPABASE_URL = "https://wvpugkecffuhcyjaarmz.supabase.co";
   const SUPABASE_KEY = "sb_publishable_GAGYRrgdf4vmO4xl5hp00Q_B8iG9qcg";
-  const SUBMISSIONS_KEY = "clickxmedia_demo_submissions";
-  const ADMIN_SESSION_KEY = "clickxmedia_demo_admin_auth";
-
-  // Demo-only credentials for local demonstration
-  const DEMO_USERNAME = "admin";
-  const DEMO_PASSWORD = "ClickXmediaDemo123!";
 
   // Mobile navigation toggle
   const mobileToggle = document.getElementById("mobile-nav-toggle");
@@ -19,35 +13,10 @@
     });
   }
 
-  // Three-dot menu toggle
-  const moreMenuBtn = document.getElementById("more-menu-btn");
-  const moreMenuDropdown = document.getElementById("more-menu-dropdown");
-
-  if (moreMenuBtn && moreMenuDropdown) {
-    moreMenuBtn.addEventListener("click", (event) => {
-      event.stopPropagation();
-      const isOpen = moreMenuDropdown.classList.toggle("open");
-      moreMenuBtn.setAttribute("aria-expanded", String(isOpen));
-    });
-
-    document.addEventListener("click", (event) => {
-      if (!moreMenuDropdown.contains(event.target) && event.target !== moreMenuBtn) {
-        moreMenuDropdown.classList.remove("open");
-        moreMenuBtn.setAttribute("aria-expanded", "false");
-      }
-    });
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") {
-        moreMenuDropdown.classList.remove("open");
-        moreMenuBtn.setAttribute("aria-expanded", "false");
-      }
-    });
-  }
-
   // 3D Scroll Expand Media Hero Effect
   const expandHero = document.getElementById("scroll-expand-hero");
-  if (expandHero) {
+  if (expandHero && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const siteHeader = document.querySelector(".site-header");
     const bgEl = document.getElementById("scroll-expand-bg");
     const mediaEl = document.getElementById("scroll-expand-media");
     const overlayEl = document.getElementById("scroll-expand-media-overlay");
@@ -58,6 +27,7 @@
     let scrollProgress = 0;
     let mediaFullyExpanded = false;
     let touchStartY = 0;
+    let previousScrollY = window.scrollY;
 
     function applyExpandStyles() {
       const isMobile = window.innerWidth < 768;
@@ -92,6 +62,7 @@
       (e) => {
         if (mediaFullyExpanded && e.deltaY < 0 && window.scrollY <= 5) {
           mediaFullyExpanded = false;
+          if (siteHeader) siteHeader.classList.remove("is-glass");
           e.preventDefault();
         } else if (!mediaFullyExpanded) {
           e.preventDefault();
@@ -118,6 +89,7 @@
 
         if (mediaFullyExpanded && deltaY < -20 && window.scrollY <= 5) {
           mediaFullyExpanded = false;
+          if (siteHeader) siteHeader.classList.remove("is-glass");
           e.preventDefault();
         } else if (!mediaFullyExpanded) {
           e.preventDefault();
@@ -134,9 +106,22 @@
     });
 
     window.addEventListener("scroll", () => {
+      const currentScrollY = window.scrollY;
       if (!mediaFullyExpanded) {
-        window.scrollTo(0, 0);
+        if (siteHeader) siteHeader.classList.remove("is-glass");
+        if (currentScrollY > 5) window.scrollTo(0, 0);
+        previousScrollY = 0;
+        return;
       }
+
+      if (currentScrollY <= 5) {
+        if (siteHeader) siteHeader.classList.remove("is-glass");
+      } else if (currentScrollY < previousScrollY) {
+        if (siteHeader) siteHeader.classList.add("is-glass");
+      } else if (currentScrollY > previousScrollY && siteHeader) {
+        siteHeader.classList.remove("is-glass");
+      }
+      previousScrollY = currentScrollY;
     });
 
     window.addEventListener("resize", applyExpandStyles);
@@ -164,21 +149,6 @@
     }
   }
 
-  function getLocalSubmissions() {
-    try {
-      const raw = localStorage.getItem(SUBMISSIONS_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  }
-
-  function saveLocalSubmission(entry) {
-    const existing = getLocalSubmissions();
-    existing.unshift(entry);
-    localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(existing));
-  }
-
   async function insertSupabaseSubmission(payload) {
     const response = await fetch(`${SUPABASE_URL}/rest/v1/contact_submissions`, {
       method: "POST",
@@ -196,33 +166,7 @@
     }
   }
 
-  async function fetchSupabaseSubmissions() {
-    const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/contact_submissions?select=*&order=created_at.desc`,
-      {
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`
-        }
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(`Supabase fetch failed: ${response.status}`);
-    }
-    return response.json();
-  }
-
-  function escapeHtml(value) {
-    return String(value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
-
-  // Contact Form Handling (supports multiple service interests + Supabase)
+  // Contact Form Handling
   const contactForm = document.getElementById("contact-form");
   if (contactForm) {
     const statusBox = document.getElementById("form-status");
@@ -320,23 +264,13 @@
         contactForm.reset();
         if (statusBox) {
           statusBox.innerHTML =
-            '<div class="alert alert-success" role="status"><strong>Thank you!</strong> Your inquiry has been saved to Supabase. You can view it in the Demo Admin page from the header\'s three-dot menu.</div>';
+            '<div class="alert alert-success" role="status"><strong>Thank you!</strong> Your inquiry has been sent. We will be in touch soon.</div>';
         }
-      } catch {
-        saveLocalSubmission({
-          id: Date.now(),
-          created_at: new Date().toISOString(),
-          name: values.name,
-          business_name: values.businessName,
-          email: values.email,
-          phone: values.phone,
-          services: selectedServices,
-          message: values.message
-        });
-        contactForm.reset();
+      } catch (error) {
+        console.error("Contact form submission failed.", error);
         if (statusBox) {
           statusBox.innerHTML =
-            '<div class="alert alert-success" role="status"><strong>Thank you!</strong> Your inquiry has been saved locally (Supabase was unreachable).</div>';
+            '<div class="alert alert-error" role="alert">Your message could not be sent right now. Please try again later.</div>';
         }
       } finally {
         if (submitBtn) submitBtn.disabled = false;
@@ -344,108 +278,4 @@
     });
   }
 
-  // Demo Admin Page Handling
-  const adminLoginSection = document.getElementById("admin-login-section");
-  const adminDashboardSection = document.getElementById("admin-dashboard-section");
-
-  if (adminLoginSection && adminDashboardSection) {
-    const loginForm = document.getElementById("admin-login-form");
-    const loginError = document.getElementById("admin-login-error");
-    const signOutBtn = document.getElementById("admin-signout-btn");
-    const submissionsBody = document.getElementById("submissions-table-body");
-    const submissionsCount = document.getElementById("submissions-count");
-
-    async function renderSubmissions() {
-      if (!submissionsBody) return;
-      submissionsBody.innerHTML =
-        '<tr><td colspan="4" class="empty-state">Loading submissions from Supabase...</td></tr>';
-
-      let items = [];
-      try {
-        items = await fetchSupabaseSubmissions();
-      } catch {
-        items = getLocalSubmissions();
-      }
-
-      if (submissionsCount) {
-        submissionsCount.textContent = String(items.length);
-      }
-
-      if (items.length === 0) {
-        submissionsBody.innerHTML =
-          '<tr><td colspan="4" class="empty-state">No contact form submissions found yet. Submit the Contact form to test.</td></tr>';
-        return;
-      }
-
-      submissionsBody.innerHTML = items
-        .map((item) => {
-          const dateVal = item.created_at || item.submittedAt;
-          const formattedDate = new Date(dateVal).toLocaleString();
-          const business = item.business_name || item.businessName || "";
-          const serviceList = Array.isArray(item.services)
-            ? item.services
-            : item.service
-              ? [item.service]
-              : [];
-          const servicesHtml = serviceList
-            .map((s) => `<span class="service-pill">${escapeHtml(s)}</span>`)
-            .join("");
-
-          return `
-            <tr>
-              <td>${escapeHtml(formattedDate)}</td>
-              <td>
-                <strong>${escapeHtml(item.name)}</strong><br />
-                <span>${escapeHtml(business)}</span><br />
-                <span>${escapeHtml(item.email)}</span><br />
-                <span>${escapeHtml(item.phone)}</span>
-              </td>
-              <td>${servicesHtml}</td>
-              <td>${escapeHtml(item.message)}</td>
-            </tr>
-          `;
-        })
-        .join("");
-    }
-
-    function updateAdminView() {
-      const isSignedIn = sessionStorage.getItem(ADMIN_SESSION_KEY) === "true";
-      if (isSignedIn) {
-        adminLoginSection.hidden = true;
-        adminDashboardSection.hidden = false;
-        renderSubmissions();
-      } else {
-        adminLoginSection.hidden = false;
-        adminDashboardSection.hidden = true;
-      }
-    }
-
-    if (loginForm) {
-      loginForm.addEventListener("submit", (event) => {
-        event.preventDefault();
-        if (loginError) loginError.innerHTML = "";
-
-        const username = document.getElementById("admin-username").value.trim();
-        const password = document.getElementById("admin-password").value;
-
-        if (username === DEMO_USERNAME && password === DEMO_PASSWORD) {
-          sessionStorage.setItem(ADMIN_SESSION_KEY, "true");
-          loginForm.reset();
-          updateAdminView();
-        } else if (loginError) {
-          loginError.innerHTML =
-            '<div class="alert alert-error" role="alert">Invalid demo username or password.</div>';
-        }
-      });
-    }
-
-    if (signOutBtn) {
-      signOutBtn.addEventListener("click", () => {
-        sessionStorage.removeItem(ADMIN_SESSION_KEY);
-        updateAdminView();
-      });
-    }
-
-    updateAdminView();
-  }
 })();
