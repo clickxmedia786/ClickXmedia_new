@@ -1,6 +1,6 @@
 (function () {
-  const SUPABASE_URL = "https://wvpugkecffuhcyjaarmz.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_GAGYRrgdf4vmO4xl5hp00Q_B8iG9qcg";
+  const SUPABASE_URL = "https://zfjkgwvmikcmfmlshdyy.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_jGJhE8qyjazBC5dI-HQhVg_8XO8pwc6";
   const SESSION_KEY = "clickxmedia_supabase_session";
   const DEMO_DATA_KEY = "clickxmedia_local_demo_data";
   const DEMO_EMAIL = "jordan.demo@clickxmedia.test";
