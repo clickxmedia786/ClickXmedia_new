@@ -92,10 +92,10 @@
           </div>
           <div id="admin-customer-list" class="admin-customer-list"></div>
           <section id="customer-detail" class="admin-detail-panel card" hidden></section>
-          <section id="admin-chat-panel" class="admin-detail-panel card" hidden>
-            <div class="section-heading-row">
+          <section id="admin-chat-panel" class="admin-detail-panel card floating-chat-popup" hidden>
+            <div class="section-heading-row floating-chat-header">
               <h2 id="admin-chat-title">Customer chat</h2>
-              <button type="button" class="btn btn-secondary btn-sm" id="admin-chat-close">Close chat</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="admin-chat-close" aria-label="Close chat">✕</button>
             </div>
             <div id="admin-chat-list" class="chat-list" aria-live="polite"></div>
             <form id="admin-chat-form" class="chat-form">

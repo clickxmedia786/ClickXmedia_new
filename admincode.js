@@ -127,7 +127,15 @@
       actions.appendChild(confirmButton);
     }
     if (payment.status === "confirmed") {
-      actions.appendChild(button("Open chat", "btn btn-primary btn-sm", () => openConversation(payment)));
+      actions.appendChild(button("Open chat", "btn btn-primary btn-sm", () => {
+        const panel = document.getElementById("admin-chat-panel");
+        if (panel && !panel.hidden && state.selectedChatCustomerId === payment.customer_id) {
+          panel.hidden = true;
+          state.selectedChatCustomerId = null;
+          return;
+        }
+        openConversation(payment);
+      }));
     }
     card.appendChild(actions);
     return card;
