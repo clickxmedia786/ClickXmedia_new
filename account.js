@@ -733,9 +733,11 @@
         }
       });
       if (session.access_token) {
+        if (window.launchPartyPopper) window.launchPartyPopper();
         saveSession(session);
         redirectForSession(session);
       } else {
+        if (window.launchPartyPopper) window.launchPartyPopper();
         showMessage("Account created. Check your email to confirm the address, then sign in.", "success");
         loginTab.click();
       }
@@ -745,4 +747,58 @@
       button.disabled = false;
     }
   });
+})();
+
+(function () {
+  window.launchPartyPopper = function launchPartyPopper() {
+    if (typeof document === "undefined") return;
+    const canvas = document.createElement("canvas");
+    canvas.style.position = "fixed";
+    canvas.style.inset = "0";
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
+    canvas.style.pointerEvents = "none";
+    canvas.style.zIndex = "99999";
+    document.body.appendChild(canvas);
+
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const colors = ["#38bdf8", "#10b981", "#f59e0b", "#ef4444", "#a855f7", "#ec4899"];
+    const particles = Array.from({ length: 90 }, () => ({
+      x: canvas.width * (0.2 + Math.random() * 0.6),
+      y: canvas.height * 0.65,
+      vx: (Math.random() - 0.5) * 14,
+      vy: -Math.random() * 14 - 6,
+      size: Math.random() * 7 + 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rotation: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.25
+    }));
+
+    let frame = 0;
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.38;
+        p.rotation += p.vr;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        ctx.restore();
+      });
+      frame += 1;
+      if (frame < 110) {
+        requestAnimationFrame(tick);
+      } else {
+        canvas.remove();
+      }
+    }
+    requestAnimationFrame(tick);
+  };
 })();

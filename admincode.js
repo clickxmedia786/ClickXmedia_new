@@ -102,7 +102,12 @@
     document.getElementById("count-all").textContent = String(payments.length);
     document.getElementById("count-pending").textContent = String(payments.filter((row) => row.status === "pending").length);
     document.getElementById("count-confirmed").textContent = String(payments.filter((row) => row.status === "confirmed").length);
-    document.getElementById("count-open-requests").textContent = String(requests.filter((row) => !["resolved", "closed"].includes(row.status)).length);
+    const openRequestsCount = requests.filter((row) => !["resolved", "closed"].includes(row.status)).length;
+    document.getElementById("count-open-requests").textContent = String(openRequestsCount);
+    const requestsDot = document.getElementById("requests-alert-dot");
+    if (requestsDot) {
+      requestsDot.hidden = openRequestsCount === 0;
+    }
   }
 
   function createCustomerCard(payment) {

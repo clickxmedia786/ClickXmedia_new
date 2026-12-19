@@ -56,7 +56,7 @@
     document.getElementById("payment-phone").value = row.phone || "";
     document.getElementById("payment-service").value = row.service_name || "";
     document.getElementById("payment-amount").value = row.amount || "";
-    document.getElementById("payment-currency").value = row.currency || "USD";
+    document.getElementById("payment-currency").value = row.currency || "INR";
     document.getElementById("payment-reference").value = row.transaction_id || "";
     document.getElementById("payment-date").value = row.paid_at || "";
     document.getElementById("payment-notes").value = row.customer_notes || "";

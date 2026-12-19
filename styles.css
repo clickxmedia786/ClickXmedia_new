@@ -1542,3 +1542,18 @@ textarea {
     opacity: 0.25 !important;
   }
 }
+
+/* Notification red dot for new customer requests */
+.tab-alert-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+  vertical-align: middle;
+}
+.tab-alert-dot[hidden] {
+  display: none;
+}
