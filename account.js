@@ -722,12 +722,18 @@
   registerForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const button = registerForm.querySelector('button[type="submit"]');
+    const password = document.getElementById("register-password").value;
+    const confirmPassword = document.getElementById("register-confirm-password").value;
+    if (password !== confirmPassword) {
+      showMessage("Passwords do not match. Please re-enter them.", "error");
+      return;
+    }
     button.disabled = true;
     statusBox.textContent = "";
     try {
       const session = await authRequest("signup", {
         email: document.getElementById("register-email").value.trim(),
-        password: document.getElementById("register-password").value,
+        password,
         data: {
           full_name: document.getElementById("register-name").value.trim()
         }
