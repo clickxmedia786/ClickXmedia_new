@@ -103,6 +103,7 @@ textarea:focus-visible {
 .header-inner {
   position: relative;
   display: flex;
+  flex-direction: row-reverse;
   min-height: 76px;
   align-items: center;
   justify-content: space-between;
